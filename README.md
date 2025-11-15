@@ -1,17 +1,19 @@
-# Codeguide Starter Fullstack
+# Bella Vista Restaurant - AI-Powered Restaurant Website
 
-A modern web application starter template built with Next.js 15, featuring authentication, database integration, and dark mode support.
+A modern restaurant website with AI-powered chat assistant using RAG (Retrieval-Augmented Generation) technology. Built with Next.js 15, featuring authentication, database integration, and an intelligent AI assistant that can answer questions about the menu, reservations, and restaurant information.
 
 ## Tech Stack
 
 - **Framework:** [Next.js 15](https://nextjs.org/) (App Router with Turbopack)
 - **Language:** TypeScript
+- **AI & RAG:** [OpenAI GPT-4](https://openai.com/) + [pgvector](https://github.com/pgvector/pgvector)
 - **Authentication:** [Better Auth](https://better-auth.com/)
-- **Database:** [Drizzle ORM](https://orm.drizzle.team/) with PostgreSQL
+- **Database:** [Drizzle ORM](https://orm.drizzle.team/) with PostgreSQL + pgvector
 - **Styling:** [Tailwind CSS v4](https://tailwindcss.com/)
 - **UI Components:** [shadcn/ui](https://ui.shadcn.com/) (New York style)
 - **Theme System:** [next-themes](https://github.com/pacocoursey/next-themes)
 - **Icons:** [Lucide React](https://lucide.dev/)
+- **AI SDK:** [Vercel AI SDK](https://sdk.vercel.ai/) for streaming responses
 
 ## Prerequisites
 
@@ -83,6 +85,16 @@ Before you begin, ensure you have the following:
    npm run db:push
    ```
 
+6. **Setup RAG Data (Optional for AI Chat):**
+   - Add your OpenAI API key to `.env`:
+     ```env
+     OPENAI_API_KEY=your_openai_api_key_here
+     ```
+   - Ingest restaurant data for AI chat:
+     ```bash
+     npm run rag:ingest
+     ```
+
 ## Environment Variables
 
 Create a `.env` file in the root directory with the following variables:
@@ -94,6 +106,9 @@ POSTGRES_DB=postgres
 POSTGRES_USER=postgres
 POSTGRES_PASSWORD=postgres
 
+# OpenAI Configuration (required for AI chat)
+OPENAI_API_KEY=your_openai_api_key_here
+
 # Authentication
 BETTER_AUTH_SECRET=your_secret_key_here
 BETTER_AUTH_URL=http://localhost:3000
@@ -102,8 +117,10 @@ NEXT_PUBLIC_BETTER_AUTH_URL=http://localhost:3000
 
 ## Features
 
+- 🤖 **AI-Powered Chat Assistant** - Intelligent restaurant assistant with RAG technology
+- 📋 **Complete Restaurant Website** - Homepage, menu, and contact pages with elegant design
 - 🔐 Authentication with Better Auth (email/password)
-- 🗄️ PostgreSQL Database with Drizzle ORM
+- 🗄️ PostgreSQL Database with Drizzle ORM + pgvector for vector search
 - 🎨 40+ shadcn/ui components (New York style)
 - 🌙 Dark mode with system preference detection
 - 🚀 App Router with Server Components and Turbopack
@@ -113,26 +130,43 @@ NEXT_PUBLIC_BETTER_AUTH_URL=http://localhost:3000
 - 🐳 Full Docker support with multi-stage builds
 - 🚀 Production-ready deployment configuration
 
+## AI Chat Features
+
+- **Smart Menu Recommendations** - Get personalized dish suggestions based on preferences
+- **Restaurant Information** - Ask about hours, location, reservations, and policies
+- **Dietary Accommodations** - Information about vegetarian, gluten-free, and other options
+- **Natural Language Processing** - Understands complex queries about the restaurant
+- **Context-Aware Responses** - Uses restaurant-specific data for accurate answers
+- **Streaming Chat Interface** - Real-time responses with typing indicators
+- **Chat History** - Maintains conversation context throughout the session
+
 ## Project Structure
 
 ```
-codeguide-starter-fullstack/
+bellavista-restaurant/
 ├── app/                        # Next.js app router pages
-│   ├── globals.css            # Global styles with dark mode
-│   ├── layout.tsx             # Root layout with providers
-│   └── page.tsx               # Main page
+│   ├── api/chat/             # Chat API endpoint with RAG
+│   ├── contact/              # Contact page with reservation form
+│   ├── menu/                 # Menu page with categorized items
+│   ├── globals.css           # Global styles with dark mode
+│   ├── layout.tsx            # Root layout with chat component
+│   └── page.tsx              # Restaurant homepage
 ├── components/                # React components
-│   └── ui/                    # shadcn/ui components (40+)
+│   ├── chat.tsx              # AI chat interface component
+│   └── ui/                   # shadcn/ui components (40+)
 ├── db/                        # Database configuration
-│   ├── index.ts              # Database connection
-│   └── schema/               # Database schemas
-├── docker/                    # Docker configuration
-│   └── postgres/             # PostgreSQL initialization
+│   ├── index.ts             # Database connection
+│   └── schema/              # Database schemas (auth + RAG)
+├── scripts/                   # Utility scripts
+│   └── ingest-data.ts       # RAG data ingestion script
 ├── hooks/                     # Custom React hooks
+│   └── use-chat.ts          # Chat state management hook
 ├── lib/                       # Utility functions
-│   ├── auth.ts               # Better Auth configuration
-│   └── utils.ts              # General utilities
-├── auth-schema.ts            # Authentication schema
+│   ├── auth.ts              # Better Auth configuration
+│   ├── rag-core.ts          # RAG core functionality
+│   └── utils.ts             # General utilities
+├── docker/                    # Docker configuration
+│   └── postgres/           # PostgreSQL initialization
 ├── docker-compose.yml        # Docker services configuration
 ├── Dockerfile                # Application container definition
 ├── drizzle.config.ts         # Drizzle configuration
@@ -165,6 +199,9 @@ This starter includes modern database integration:
 - `npm run db:generate` - Generate Drizzle migration files
 - `npm run db:studio` - Open Drizzle Studio (database GUI)
 - `npm run db:reset` - Reset database (drop all tables and recreate)
+
+### AI Chat & RAG
+- `npm run rag:ingest` - Ingest restaurant data for AI chat (requires OPENAI_API_KEY)
 
 ### Styling with shadcn/ui
 - Pre-configured with 40+ shadcn/ui components in New York style
