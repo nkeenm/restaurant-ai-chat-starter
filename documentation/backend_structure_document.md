@@ -1,179 +1,209 @@
 # Backend Structure Document
 
-This document outlines the backend architecture, hosting, and infrastructure for the **codeguide-starter** project. It uses plain language so anyone can understand how the backend is set up and how it supports the application.
+This document provides a clear overview of the backend setup for the `restaurant-ai-chat-starter` project. It explains the architecture, data handling, APIs, hosting, infrastructure, security, and maintenance strategies in everyday language.
 
 ## 1. Backend Architecture
 
-- **Framework and Design Pattern**
-  - We use **Next.js API Routes** to handle all server-side logic. These routes live alongside the frontend code in the same repository, making development and deployment simpler.
-  - The backend follows a **layered pattern**:
-    1. **API Layer**: Receives requests (login, registration, data fetch).  
-    2. **Service Layer**: Contains the core business logic (user validation, password hashing).  
-    3. **Data Access Layer**: Talks to the database via a simple ORM (e.g., Prisma or TypeORM).
+- Overall design:
+  - **Next.js App Router** serves both frontend and backend logic in a single framework. API routes are built alongside pages.
+  - **Modular pattern**: separate folders for pages (`app/`), API routes (`app/api/`), and database schemas (`db/schema/`).
+  - **Layered structure**:
+    - Presentation: React components in `app/` and `components/`
+    - Business logic: Next.js API routes handle RAG workflow and data operations
+    - Data access: Drizzle ORM interfaces with PostgreSQL
 
-- **Scalability**
-  - Stateless API routes can scale horizontally—new instances can spin up on demand.  
-  - We can add caching or a message queue (e.g., Redis or RabbitMQ) without changing the core code.
+- Scalability:
+  - Stateless API routes can be scaled horizontally by adding more server instances.
+  - Using Docker ensures identical environments from development to production.
+  - Database connection pooling supports many concurrent requests.
 
-- **Maintainability**
-  - Code for each feature is grouped by route (authentication, dashboard).  
-  - A service layer separates complex logic from request handling.
+- Maintainability:
+  - TypeScript + Drizzle ORM provide end-to-end type safety, reducing bugs.
+  - Clear separation of concerns (UI vs. API vs. data models).
+  - Environment variables (`.env`) centralize configuration.
 
-- **Performance**
-  - Lightweight Node.js handlers keep response times low.  
-  - Future use of database connection pooling and Redis for caching repeated queries.
+- Performance:
+  - Built-in Vercel edge caching for static pages and assets.
+  - pgvector in PostgreSQL enables quick similarity searches for RAG.
+  - Potential to add in-memory caching (Redis) for hot data.
 
 ## 2. Database Management
 
-- **Database Choice**
-  - We recommend **PostgreSQL** for structured data and reliable transactions.  
-  - In-memory caching can be added later with **Redis** for session tokens or frequently read data.
+- Database type: **Relational (SQL)**
+- Specific system: **PostgreSQL** (with optional `pgvector` extension)
+- ORM: **Drizzle ORM** for type-safe queries and migrations
 
-- **Data Storage and Access**
-  - Use an ORM like **Prisma** or **TypeORM** to map JavaScript/TypeScript objects to database tables.
-  - Connection pooling ensures efficient use of database connections under load.
-  - Migrations track schema changes over time, keeping development, staging, and production in sync.
+- Data structure and access:
+  - Tables represent menus, opening hours, locations, FAQs, and vector embeddings.
+  - Use Drizzle migrations to evolve schema safely across environments.
+  - Queries performed via API routes using Drizzle’s query builder.
 
-- **Data Practices**
-  - Passwords are never stored in plain text—they are salted and hashed with **bcrypt** before saving.
-  - All outgoing data is typed and validated to prevent malformed records.
+- Data practices:
+  - Store sensitive credentials in environment variables.
+  - Periodic backups (on RDS or managed database provider).
+  - Version control for migration files.
 
 ## 3. Database Schema
 
-### Human-Readable Format
+Human-readable schema:
 
-- **Users**
-  - **id**: Unique identifier  
-  - **email**: User’s email address (unique)  
-  - **password_hash**: Securely hashed password  
-  - **created_at**: Account creation timestamp
+- **menus**: stores menu items
+  - id (primary key)
+  - name
+  - description
+  - price
+  - category (e.g., appetizer, main)
 
-- **Sessions**
-  - **id**: Unique session record  
-  - **user_id**: Links to a user  
-  - **token**: Random string for authentication  
-  - **expires_at**: When the token stops working  
-  - **created_at**: When the session was created
+- **hours**: business hours per day
+  - id (primary key)
+  - day_of_week
+  - open_time
+  - close_time
 
-- **DashboardItems** *(optional for dynamic data)*
-  - **id**: Unique record  
-  - **title**: Item title  
-  - **content**: Item details  
-  - **created_at**: When the item was added
+- **locations**: restaurant address data
+  - id (primary key)
+  - address_line1
+  - address_line2
+  - city, state, zip
+  - phone_number
 
-### SQL Schema (PostgreSQL)
+- **faqs**: common questions and answers
+  - id (primary key)
+  - question_text
+  - answer_text
+
+- **vectors** (optional, for RAG): embeddings of text documents
+  - id (primary key)
+  - document_id (references menus, faqs, etc.)
+  - embedding (vector type)
+
+If using PostgreSQL, the SQL schema might look like this:
 ```sql
--- Users table
-CREATE TABLE users (
+CREATE TABLE menus (
   id SERIAL PRIMARY KEY,
-  email VARCHAR(255) UNIQUE NOT NULL,
-  password_hash VARCHAR(255) NOT NULL,
-  created_at TIMESTAMPTZ DEFAULT now()
+  name TEXT NOT NULL,
+  description TEXT,
+  price NUMERIC(6,2) NOT NULL,
+  category TEXT
 );
 
--- Sessions table
-CREATE TABLE sessions (
+CREATE TABLE hours (
   id SERIAL PRIMARY KEY,
-  user_id INT REFERENCES users(id) ON DELETE CASCADE,
-  token VARCHAR(255) UNIQUE NOT NULL,
-  expires_at TIMESTAMPTZ NOT NULL,
-  created_at TIMESTAMPTZ DEFAULT now()
+  day_of_week VARCHAR(10) NOT NULL,
+  open_time TIME NOT NULL,
+  close_time TIME NOT NULL
 );
 
--- Dashboard items table
-CREATE TABLE dashboard_items (
+CREATE TABLE locations (
   id SERIAL PRIMARY KEY,
-  title TEXT NOT NULL,
-  content TEXT,
-  created_at TIMESTAMPTZ DEFAULT now()
+  address_line1 TEXT NOT NULL,
+  address_line2 TEXT,
+  city TEXT NOT NULL,
+  state TEXT NOT NULL,
+  zip VARCHAR(10) NOT NULL,
+  phone_number VARCHAR(20)
 );
-```  
+
+CREATE TABLE faqs (
+  id SERIAL PRIMARY KEY,
+  question_text TEXT NOT NULL,
+  answer_text TEXT NOT NULL
+);
+
+-- Optional for semantic search:
+CREATE EXTENSION IF NOT EXISTS vector;
+
+CREATE TABLE vectors (
+  id SERIAL PRIMARY KEY,
+  document_id INT NOT NULL,
+  embedding VECTOR(1536),
+  FOREIGN KEY (document_id) REFERENCES faqs(id)
+);
+``` 
 
 ## 4. API Design and Endpoints
 
-- **Approach**: We follow a **RESTful** style, grouping related endpoints under `/api` directories.
+- API style: **RESTful** using Next.js API routes
+- Base path: `/api/`
 
-- **Key Endpoints**
-  - `POST /api/auth/register`  
-    • Accepts `{ email, password }`  
-    • Creates a new user and issues a session token  
-  - `POST /api/auth/login`  
-    • Accepts `{ email, password }`  
-    • Verifies credentials and returns a session token  
-  - `POST /api/auth/logout`  
-    • Invalidates the session token on the server  
-  - `GET /api/dashboard/data`  
-    • Requires a valid session  
-    • Returns user-specific data or dashboard items  
+Key endpoints:
 
-- **Communication**
-  - Frontend sends JSON requests; backend replies with JSON and appropriate HTTP status codes.  
-  - Protected routes check for a valid session token (in cookies or Authorization header).
+- **POST /api/chat**
+  - Purpose: Handle incoming user messages in the AI chat.
+  - Workflow:
+    1. Accept JSON with `message` and optionally `userId`.
+    2. Query PostgreSQL via Drizzle to retrieve relevant context (RAG retrieval step).
+    3. Construct prompt combining user message and retrieved context.
+    4. Call external AI service (e.g., OpenAI) for response.
+    5. Stream AI response back to client.
+
+- **GET /api/menus**
+  - Purpose: Retrieve all menu items for the public site.
+  - Response: JSON array of menu records.
+
+- **POST /api/admin/menus**
+  - Purpose: Create or update menu items (requires authentication).
+  - Body: JSON with menu details.
+
+- **GET /api/hours** and **POST /api/admin/hours**
+- **GET /api/locations** and **POST /api/admin/locations**
+- **GET /api/faqs** and **POST /api/admin/faqs**
+
+- Authentication endpoints provided by **Better Auth**:
+  - `/api/auth/signup`
+  - `/api/auth/signin`
 
 ## 5. Hosting Solutions
 
-- **Cloud Provider**:  
-  - **Vercel** (recommended) offers seamless Next.js deployments, auto-scaling, and built-in CDN.  
-  - Alternatively, **Netlify** or any Node.js-capable host will work.
+- **Frontend & API**: Hosted on Vercel for seamless Next.js integration.
+- **Database**: Hosted on a managed PostgreSQL service (e.g., AWS RDS, Supabase, or Neon).
+- **Containerization**: Docker setup for local development and optional on-premise deployment.
 
-- **Benefits**
-  - **Reliability**: Global servers and failover across regions.  
-  - **Scalability**: Auto-scale serverless functions based on traffic.  
-  - **Cost-Effectiveness**: Pay-per-use model means low cost for small projects.
+Benefits:
+- Automatic global CDN and edge caching (Vercel).
+- Automated database backups and scaling (managed service).
+- Cost-effective pay-as-you-go model.
 
 ## 6. Infrastructure Components
 
-- **Load Balancer**
-  - Provided by the hosting platform—distributes API requests across function instances.
-
-- **CDN (Content Delivery Network)**
-  - Vercel’s global edge network caches static assets (CSS, JS, images) for faster page loads.
-
-- **Caching**
-  - **Redis** (optional) for session storage or caching dashboard queries to reduce database load.
-
-- **Object Storage**
-  - For file uploads or backups, integrate with AWS S3 or similar services.
-
-- **Message Queue**
-  - In future, use **RabbitMQ** or **Kafka** for background tasks (e.g., email notifications).
+- **Load Balancer**: Vercel’s built-in routing balances incoming requests across instances.
+- **Caching**:
+  - CDN caching for static assets and pre-rendered pages (Vercel Edge Network).
+  - Optional Redis cache for frequent DB queries.
+- **Content Delivery Network (CDN)**:
+  - Vercel Edge Network delivers assets close to users for low latency.
+- **Vector Search Engine** (optional): pgvector extension for semantic similarity queries.
 
 ## 7. Security Measures
 
-- **Authentication & Authorization**
-  - Passwords hashed with **bcrypt** and salted.  
-  - Session tokens stored in secure, HttpOnly cookies or Authorization headers.  
-  - Protected endpoints verify tokens before proceeding.
-
-- **Data Encryption**
-  - **HTTPS/TLS** encrypts data in transit.  
-  - Database connections use SSL to encrypt data between the app and the database.
-
-- **Input Validation**
-  - Every incoming request is validated (e.g., valid email format, password length) to prevent SQL injection or other attacks.
-
-- **Web Security Best Practices**
-  - Enable **CORS** policies to limit allowed origins.  
-  - Use **CSRF tokens** or same-site cookies to prevent cross-site requests.  
-  - Set secure headers with **Helmet** or a similar middleware.
+- **Authentication & Authorization**:
+  - Better Auth library handles secure sign-up/sign-in, password hashing, and session management.
+  - Role-based access control: public vs. admin endpoints.
+- **Data Encryption**:
+  - TLS/HTTPS enforced for all client-server communication.
+  - Database connections use SSL/TLS.
+- **Environment Variables**:
+  - All secrets (DB credentials, API keys) stored in `.env` and managed by the hosting platform.
+- **Input Validation & Sanitization**:
+  - Validate all incoming payloads in API routes to prevent injection attacks.
+- **Compliance**:
+  - Adhere to GDPR and local data-protection laws by allowing data deletion and export.
 
 ## 8. Monitoring and Maintenance
 
-- **Performance Monitoring**
-  - Integrate **Sentry** or **LogRocket** for real-time crash reporting and performance tracing.  
-  - Use Vercel’s built-in analytics to track request latencies and error rates.
-
-- **Logging**
-  - Structured logs (JSON) for all API requests and errors, shipped to a log management service like **Datadog** or **Logflare**.
-
-- **Health Checks**
-  - Define a `/health` endpoint that returns a 200 status if the service is up and the database is reachable.
-
-- **Maintenance Strategies**
-  - Automated migrations run on deploy to keep the database schema up to date.  
-  - Scheduled dependency audits and security scans (e.g., `npm audit`).
-  - Regular backups of the database (daily or weekly depending on usage).
+- **Monitoring tools**:
+  - Vercel Analytics for performance and usage metrics.
+  - Sentry or LogRocket for error tracking in API routes.
+  - Database metrics via managed service dashboard (CPU, connections, slow queries).
+- **Logging**:
+  - Structured logs from API routes (timestamp, endpoint, status).
+  - Centralized log storage (e.g., LogDNA, Datadog).
+- **Maintenance strategies**:
+  - Scheduled database backups and automated failover.
+  - Regular dependency updates and security patching.
+  - Drizzle migrations to apply schema changes in a controlled manner.
+  - Test suite for API endpoints, including RAG scenarios.
 
 ## 9. Conclusion and Overall Backend Summary
 
-The backend for **codeguide-starter** is built on Next.js API Routes and Node.js, paired with PostgreSQL for data and optional Redis for caching. It follows a clear layered architecture that keeps code easy to maintain and extend. With RESTful endpoints for authentication and data, secure practices like password hashing and HTTPS, and hosting on Vercel for scalability and global performance, this setup meets the project’s goals for a fast, secure, and developer-friendly foundation. Future enhancements—such as background job queues, advanced monitoring, or richer data models—can be added without disrupting the core structure.
+The `restaurant-ai-chat-starter` backend is built on a modern, full-stack Next.js foundation that unifies frontend and API logic. PostgreSQL with Drizzle ORM ensures reliable, type-safe data management. The RESTful API routes, combined with Better Auth authentication, provide a secure interface for both public content and admin operations. Hosting on Vercel and a managed database service delivers high availability, global performance, and streamlined maintenance. Optional pgvector support empowers fast semantic search for your AI chat. Together, these components form a scalable, maintainable, and secure backend tailored for a restaurant website with advanced RAG-powered AI chat capabilities.

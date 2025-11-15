@@ -2,174 +2,239 @@
 
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 import {
-  Code,
-  Database,
-  Shield,
-  Zap,
-  Globe,
-  Palette,
-  Package,
+  Clock,
+  MapPin,
+  Phone,
+  Star,
+  Utensils,
+  Coffee,
+  Wine,
+  ChefHat,
+  Heart,
+  Sparkles,
+  Calendar,
 } from "lucide-react";
 import { ThemeToggle } from "@/components/theme-toggle";
-import { AuthButtons, HeroAuthButtons } from "@/components/auth-buttons";
+import Link from "next/link";
 import Image from "next/image";
+import { useChat } from "@/hooks/use-chat";
 
 export default function Home() {
+  const { openChat } = useChat();
   return (
-    <div className="min-h-screen bg-gradient-to-br from-indigo-50 via-white to-cyan-50 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900">
-      {/* Hero Section */}
-      <div className="text-center py-12 sm:py-16 relative px-4">
-        <div className="absolute top-4 right-4 sm:top-6 sm:right-6">
-          <div className="flex items-center gap-2 sm:gap-3">
-            <AuthButtons />
+    <div className="min-h-screen bg-gradient-to-br from-orange-50 via-amber-50 to-yellow-50 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900">
+      {/* Navigation */}
+      <nav className="sticky top-0 z-50 bg-white/80 dark:bg-gray-900/80 backdrop-blur-md border-b border-orange-100 dark:border-gray-700">
+        <div className="container mx-auto px-4 py-4 flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <div className="w-8 h-8 bg-gradient-to-br from-orange-500 to-red-500 rounded-full flex items-center justify-center">
+              <Utensils className="w-4 h-4 text-white" />
+            </div>
+            <span className="font-bold text-xl text-orange-600 dark:text-orange-400">Bella Vista</span>
+          </div>
+          <div className="hidden md:flex items-center gap-6">
+            <Link href="/" className="text-foreground hover:text-orange-600 transition-colors">Home</Link>
+            <Link href="/menu" className="text-foreground hover:text-orange-600 transition-colors">Menu</Link>
+            <Link href="/contact" className="text-foreground hover:text-orange-600 transition-colors">Contact</Link>
+          </div>
+          <div className="flex items-center gap-3">
             <ThemeToggle />
           </div>
         </div>
+      </nav>
 
-        <div className="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4 mb-4">
-          <Image
-            src="/codeguide-logo.png"
-            alt="CodeGuide Logo"
-            width={50}
-            height={50}
-            className="rounded-xl sm:w-[60px] sm:h-[60px]"
-          />
-          <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold bg-gradient-to-r from-blue-600 via-blue-500 to-blue-400 bg-clip-text text-transparent font-parkinsans">
-            Codeguide Starter Fullstack
+      {/* Hero Section */}
+      <section className="relative py-20 px-4 text-center">
+        <div className="container mx-auto max-w-4xl">
+          <div className="mb-6">
+            <Badge className="bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-200 mb-4">
+              <Star className="w-3 h-3 mr-1" />
+              Award-Winning Cuisine
+            </Badge>
+          </div>
+          <h1 className="text-5xl md:text-7xl font-bold mb-6 bg-gradient-to-r from-orange-600 via-red-500 to-pink-500 bg-clip-text text-transparent">
+            Bella Vista Restaurant
           </h1>
-        </div>
-        <p className="text-lg sm:text-xl text-muted-foreground max-w-2xl mx-auto px-4 mb-8">
-          A modern full-stack TypeScript starter with authentication, database, and UI components
-        </p>
-        
-        <HeroAuthButtons />
-      </div>
-
-      <main className="container mx-auto px-4 sm:px-6 pb-12 sm:pb-8 max-w-5xl">
-        {/* Project Overview */}
-        <div className="text-center mb-8">
-          <div className="text-4xl sm:text-5xl mb-2">🚀</div>
-          <div className="font-bold text-lg sm:text-xl mb-2">Modern Full-Stack Starter</div>
-          <div className="text-sm sm:text-base text-muted-foreground max-w-2xl mx-auto">
-            This project includes everything you need to build a modern web application with TypeScript, 
-            authentication, database integration, and a beautiful UI component library.
+          <p className="text-xl md:text-2xl text-muted-foreground mb-8 max-w-2xl mx-auto">
+            Experience the finest Italian cuisine with a modern twist, crafted with passion and served with love
+          </p>
+          <div className="flex flex-col sm:flex-row gap-4 justify-center">
+            <Button size="lg" className="bg-gradient-to-r from-orange-500 to-red-500 hover:from-orange-600 hover:to-red-600 text-white px-8">
+              <Calendar className="w-4 h-4 mr-2" />
+              Reserve Table
+            </Button>
+            <Button size="lg" variant="outline" className="border-orange-200 hover:bg-orange-50 dark:border-orange-800 dark:hover:bg-orange-900/20 px-8">
+              <Coffee className="w-4 h-4 mr-2" />
+              View Menu
+            </Button>
           </div>
         </div>
+      </section>
 
-        {/* Tech Stack Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-8">
-          {/* Frontend */}
-          <Card className="p-4 sm:p-6 bg-gradient-to-br from-blue-50 to-indigo-50 dark:from-blue-900/10 dark:to-indigo-900/10 border-blue-200/50 dark:border-blue-700/30">
-            <div className="flex items-center gap-3 mb-3">
-              <Globe className="w-6 h-6 text-blue-600 dark:text-blue-400" />
-              <h3 className="font-semibold text-lg">Frontend</h3>
-            </div>
-            <ul className="space-y-2 text-sm text-muted-foreground">
-              <li>• <strong>Next.js 15</strong> - React framework with App Router</li>
-              <li>• <strong>React 19</strong> - Latest React with concurrent features</li>
-              <li>• <strong>TypeScript</strong> - Type-safe development</li>
-              <li>• <strong>Turbopack</strong> - Fast bundling and dev server</li>
-            </ul>
-          </Card>
+      {/* Featured Highlights */}
+      <section className="py-16 px-4">
+        <div className="container mx-auto max-w-6xl">
+          <div className="text-center mb-12">
+            <h2 className="text-3xl md:text-4xl font-bold mb-4">Why Choose Bella Vista?</h2>
+            <p className="text-lg text-muted-foreground">Discover what makes us special</p>
+          </div>
 
-          {/* UI & Styling */}
-          <Card className="p-4 sm:p-6 bg-gradient-to-br from-purple-50 to-pink-50 dark:from-purple-900/10 dark:to-pink-900/10 border-purple-200/50 dark:border-purple-700/30">
-            <div className="flex items-center gap-3 mb-3">
-              <Palette className="w-6 h-6 text-purple-600 dark:text-purple-400" />
-              <h3 className="font-semibold text-lg">UI & Styling</h3>
-            </div>
-            <ul className="space-y-2 text-sm text-muted-foreground">
-              <li>• <strong>Tailwind CSS 4</strong> - Utility-first CSS framework</li>
-              <li>• <strong>Radix UI</strong> - Accessible component primitives</li>
-              <li>• <strong>Lucide Icons</strong> - Beautiful icon library</li>
-              <li>• <strong>Dark Mode</strong> - Built-in theme switching</li>
-            </ul>
-          </Card>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <Card className="p-6 text-center hover:shadow-lg transition-shadow bg-gradient-to-br from-orange-50 to-amber-50 dark:from-orange-900/10 dark:to-amber-900/10 border-orange-200/50 dark:border-orange-700/30">
+              <div className="w-12 h-12 bg-orange-100 dark:bg-orange-900/30 rounded-full flex items-center justify-center mx-auto mb-4">
+                <ChefHat className="w-6 h-6 text-orange-600 dark:text-orange-400" />
+              </div>
+              <h3 className="text-xl font-semibold mb-2">Expert Chefs</h3>
+              <p className="text-muted-foreground">Our award-winning chefs bring decades of experience and passion to every dish</p>
+            </Card>
 
-          {/* Authentication */}
-          <Card className="p-4 sm:p-6 bg-gradient-to-br from-green-50 to-emerald-50 dark:from-green-900/10 dark:to-emerald-900/10 border-green-200/50 dark:border-green-700/30">
-            <div className="flex items-center gap-3 mb-3">
-              <Shield className="w-6 h-6 text-green-600 dark:text-green-400" />
-              <h3 className="font-semibold text-lg">Authentication</h3>
-            </div>
-            <ul className="space-y-2 text-sm text-muted-foreground">
-              <li>• <strong>Better Auth</strong> - Modern auth solution</li>
-              <li>• <strong>Session Management</strong> - Secure user sessions</li>
-              <li>• <strong>Type Safety</strong> - Fully typed auth hooks</li>
-              <li>• <strong>Multiple Providers</strong> - Social login support</li>
-            </ul>
-          </Card>
+            <Card className="p-6 text-center hover:shadow-lg transition-shadow bg-gradient-to-br from-red-50 to-pink-50 dark:from-red-900/10 dark:to-pink-900/10 border-red-200/50 dark:border-red-700/30">
+              <div className="w-12 h-12 bg-red-100 dark:bg-red-900/30 rounded-full flex items-center justify-center mx-auto mb-4">
+                <Heart className="w-6 h-6 text-red-600 dark:text-red-400" />
+              </div>
+              <h3 className="text-xl font-semibold mb-2">Fresh Ingredients</h3>
+              <p className="text-muted-foreground">We source only the finest local and imported ingredients for authentic flavors</p>
+            </Card>
 
-          {/* Database */}
-          <Card className="p-4 sm:p-6 bg-gradient-to-br from-cyan-50 to-blue-50 dark:from-cyan-900/10 dark:to-blue-900/10 border-cyan-200/50 dark:border-cyan-700/30">
-            <div className="flex items-center gap-3 mb-3">
-              <Database className="w-6 h-6 text-cyan-600 dark:text-cyan-400" />
-              <h3 className="font-semibold text-lg">Database</h3>
-            </div>
-            <ul className="space-y-2 text-sm text-muted-foreground">
-              <li>• <strong>PostgreSQL</strong> - Robust relational database</li>
-              <li>• <strong>Drizzle ORM</strong> - Type-safe database toolkit</li>
-              <li>• <strong>Docker Setup</strong> - Containerized development</li>
-              <li>• <strong>Migrations</strong> - Schema version control</li>
-            </ul>
-          </Card>
-
-          {/* Development */}
-          <Card className="p-4 sm:p-6 bg-gradient-to-br from-orange-50 to-red-50 dark:from-orange-900/10 dark:to-red-900/10 border-orange-200/50 dark:border-orange-700/30">
-            <div className="flex items-center gap-3 mb-3">
-              <Code className="w-6 h-6 text-orange-600 dark:text-orange-400" />
-              <h3 className="font-semibold text-lg">Development</h3>
-            </div>
-            <ul className="space-y-2 text-sm text-muted-foreground">
-              <li>• <strong>ESLint</strong> - Code linting and formatting</li>
-              <li>• <strong>Hot Reload</strong> - Instant development feedback</li>
-              <li>• <strong>Docker</strong> - Consistent dev environment</li>
-              <li>• <strong>npm Scripts</strong> - Automated workflows</li>
-            </ul>
-          </Card>
-
-          {/* Components */}
-          <Card className="p-4 sm:p-6 bg-gradient-to-br from-indigo-50 to-purple-50 dark:from-indigo-900/10 dark:to-purple-900/10 border-indigo-200/50 dark:border-indigo-700/30">
-            <div className="flex items-center gap-3 mb-3">
-              <Package className="w-6 h-6 text-indigo-600 dark:text-indigo-400" />
-              <h3 className="font-semibold text-lg">Components</h3>
-            </div>
-            <ul className="space-y-2 text-sm text-muted-foreground">
-              <li>• <strong>Form Handling</strong> - React Hook Form + Zod</li>
-              <li>• <strong>Data Visualization</strong> - Recharts integration</li>
-              <li>• <strong>Date Pickers</strong> - Beautiful date components</li>
-              <li>• <strong>Notifications</strong> - Toast and alert systems</li>
-            </ul>
-          </Card>
+            <Card className="p-6 text-center hover:shadow-lg transition-shadow bg-gradient-to-br from-amber-50 to-yellow-50 dark:from-amber-900/10 dark:to-yellow-900/10 border-amber-200/50 dark:border-amber-700/30">
+              <div className="w-12 h-12 bg-amber-100 dark:bg-amber-900/30 rounded-full flex items-center justify-center mx-auto mb-4">
+                <Sparkles className="w-6 h-6 text-amber-600 dark:text-amber-400" />
+              </div>
+              <h3 className="text-xl font-semibold mb-2">Ambiance</h3>
+              <p className="text-muted-foreground">Elegant dining atmosphere perfect for romantic dinners and special celebrations</p>
+            </Card>
+          </div>
         </div>
+      </section>
 
-        {/* Getting Started */}
-        <Card className="p-6 bg-gradient-to-r from-slate-50 to-gray-50 dark:from-slate-900/50 dark:to-gray-900/50">
-          <h3 className="font-bold text-xl mb-4 flex items-center gap-2">
-            <Zap className="w-5 h-5 text-yellow-500" />
-            Quick Start
-          </h3>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+      {/* Signature Dishes */}
+      <section className="py-16 px-4 bg-white/50 dark:bg-gray-900/50">
+        <div className="container mx-auto max-w-6xl">
+          <div className="text-center mb-12">
+            <h2 className="text-3xl md:text-4xl font-bold mb-4">Signature Dishes</h2>
+            <p className="text-lg text-muted-foreground">Taste our most celebrated creations</p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            <Card className="overflow-hidden hover:shadow-lg transition-shadow group">
+              <div className="aspect-square bg-gradient-to-br from-orange-100 to-red-100 dark:from-orange-900/20 dark:to-red-900/20 relative">
+                <div className="absolute inset-0 flex items-center justify-center">
+                  <Utensils className="w-16 h-16 text-orange-400 dark:text-orange-600" />
+                </div>
+              </div>
+              <div className="p-4">
+                <h3 className="font-semibold text-lg mb-2">Truffle Risotto</h3>
+                <p className="text-sm text-muted-foreground mb-2">Creamy arborio rice with black truffle and parmesan</p>
+                <p className="text-lg font-bold text-orange-600 dark:text-orange-400">$32</p>
+              </div>
+            </Card>
+
+            <Card className="overflow-hidden hover:shadow-lg transition-shadow group">
+              <div className="aspect-square bg-gradient-to-br from-red-100 to-pink-100 dark:from-red-900/20 dark:to-pink-900/20 relative">
+                <div className="absolute inset-0 flex items-center justify-center">
+                  <Wine className="w-16 h-16 text-red-400 dark:text-red-600" />
+                </div>
+              </div>
+              <div className="p-4">
+                <h3 className="font-semibold text-lg mb-2">Osso Buco</h3>
+                <p className="text-sm text-muted-foreground mb-2">Braised veal shanks with gremolata and saffron risotto</p>
+                <p className="text-lg font-bold text-orange-600 dark:text-orange-400">$42</p>
+              </div>
+            </Card>
+
+            <Card className="overflow-hidden hover:shadow-lg transition-shadow group">
+              <div className="aspect-square bg-gradient-to-br from-green-100 to-emerald-100 dark:from-green-900/20 dark:to-emerald-900/20 relative">
+                <div className="absolute inset-0 flex items-center justify-center">
+                  <Coffee className="w-16 h-16 text-green-600 dark:text-green-400" />
+                </div>
+              </div>
+              <div className="p-4">
+                <h3 className="font-semibold text-lg mb-2">Sea Bass Piccata</h3>
+                <p className="text-sm text-muted-foreground mb-2">Pan-seared sea bass with capers, lemon, and white wine</p>
+                <p className="text-lg font-bold text-orange-600 dark:text-orange-400">$38</p>
+              </div>
+            </Card>
+
+            <Card className="overflow-hidden hover:shadow-lg transition-shadow group">
+              <div className="aspect-square bg-gradient-to-br from-purple-100 to-indigo-100 dark:from-purple-900/20 dark:to-indigo-900/20 relative">
+                <div className="absolute inset-0 flex items-center justify-center">
+                  <Sparkles className="w-16 h-16 text-purple-400 dark:text-purple-600" />
+                </div>
+              </div>
+              <div className="p-4">
+                <h3 className="font-semibold text-lg mb-2">Tiramisu</h3>
+                <p className="text-sm text-muted-foreground mb-2">Classic Italian dessert with espresso and mascarpone</p>
+                <p className="text-lg font-bold text-orange-600 dark:text-orange-400">$12</p>
+              </div>
+            </Card>
+          </div>
+        </div>
+      </section>
+
+      {/* Hours and Location */}
+      <section className="py-16 px-4">
+        <div className="container mx-auto max-w-6xl">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
             <div>
-              <h4 className="font-semibold mb-2">Development</h4>
-              <div className="bg-black/5 dark:bg-white/5 rounded-lg p-3 font-mono text-sm">
-                <div>npm install</div>
-                <div>npm run db:dev</div>
-                <div>npm run dev</div>
+              <h2 className="text-3xl font-bold mb-6">Hours & Location</h2>
+              <div className="space-y-4">
+                <div className="flex items-center gap-3">
+                  <Clock className="w-5 h-5 text-orange-600 dark:text-orange-400" />
+                  <div>
+                    <p className="font-semibold">Opening Hours</p>
+                    <p className="text-muted-foreground">Tue-Thu: 5:00 PM - 10:00 PM</p>
+                    <p className="text-muted-foreground">Fri-Sat: 5:00 PM - 11:00 PM</p>
+                    <p className="text-muted-foreground">Sunday: 4:00 PM - 9:00 PM</p>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-3">
+                  <MapPin className="w-5 h-5 text-orange-600 dark:text-orange-400" />
+                  <div>
+                    <p className="font-semibold">Location</p>
+                    <p className="text-muted-foreground">123 Sunset Boulevard</p>
+                    <p className="text-muted-foreground">Downtown District, City</p>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-3">
+                  <Phone className="w-5 h-5 text-orange-600 dark:text-orange-400" />
+                  <div>
+                    <p className="font-semibold">Reservations</p>
+                    <p className="text-muted-foreground">(555) 123-4567</p>
+                    <p className="text-muted-foreground">reservations@bellavista.com</p>
+                  </div>
+                </div>
               </div>
             </div>
+
             <div>
-              <h4 className="font-semibold mb-2">Production</h4>
-              <div className="bg-black/5 dark:bg-white/5 rounded-lg p-3 font-mono text-sm">
-                <div>npm run build</div>
-                <div>npm run start</div>
-                <div>npm run docker:up</div>
-              </div>
+              <h2 className="text-3xl font-bold mb-6">Chat with Our AI Assistant</h2>
+              <Card className="p-6 bg-gradient-to-br from-orange-50 to-red-50 dark:from-orange-900/10 dark:to-red-900/10 border-orange-200/50 dark:border-orange-700/30">
+                <div className="flex items-center gap-3 mb-4">
+                  <div className="w-10 h-10 bg-orange-100 dark:bg-orange-900/30 rounded-full flex items-center justify-center">
+                    <Sparkles className="w-5 h-5 text-orange-600 dark:text-orange-400" />
+                  </div>
+                  <h3 className="text-xl font-semibold">Bella Vista AI</h3>
+                </div>
+                <p className="text-muted-foreground mb-4">
+                  Have questions about our menu, ingredients, or need recommendations?
+                  Our AI assistant is here to help you with personalized suggestions and
+                  information about our restaurant.
+                </p>
+                <Button
+                  onClick={openChat}
+                  className="w-full bg-gradient-to-r from-orange-500 to-red-500 hover:from-orange-600 hover:to-red-600 text-white"
+                >
+                  Start Chat
+                </Button>
+              </Card>
             </div>
           </div>
-        </Card>
-      </main>
+        </div>
+      </section>
     </div>
   );
 }
